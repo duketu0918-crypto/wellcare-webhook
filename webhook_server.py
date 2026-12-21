@@ -26,7 +26,17 @@ def load_stores():
 def load_carousel():
     path = os.path.join(DATA_DIR, "carousel.json")
     with open(path, encoding="utf-8-sig") as f:
-        return json.load(f)
+        data = json.load(f)
+
+    data["cards"] = [
+        card for card in data.get("cards", [])
+        if isinstance(card, dict)
+        and str(card.get("imageUrl") or "").strip().startswith("https://")
+        and str(card.get("action_text") or "").strip()
+        and str(card.get("reply_text") or "").strip()
+    ][:10]
+
+    return data
 
 
 def get_store(store_id):
